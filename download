@@ -1,0 +1,29 @@
+# De oude site en de ontwerpstudies blijven lokaal.
+# Let op de schuine streep vooraan: die bindt de regel aan de projectmap,
+# zodat stijl/index.html níet meegenomen wordt in /index.html.
+/index.html
+/contact.html
+/diensten.html
+/bouw.html
+/over-mij.html
+/css/
+/js/
+
+# Hero-varianten: ontwerpgeschiedenis, geen onderdeel van de site
+/hero-f/
+/hero-v2/
+/hero-v3/
+/hero-v4/
+/hero-varianten/
+
+# Foto's die de site niet gebruikt
+/assets/hero-plaster.jpg
+/assets/werk/nis-ruwbouw.jpg
+
+# Lokale editor-instellingen
+.claude/
+
+# Windows / macOS rommel
+Thumbs.db
+desktop.ini
+.DS_Store

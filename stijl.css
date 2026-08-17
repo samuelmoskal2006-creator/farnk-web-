@@ -1,0 +1,557 @@
+/* ==========================================================
+   Frank van Esch — De Stijl
+   Rietveld was een Nederlandse meubelmaker die architect werd.
+   Dezelfde weg als Frank. Vandaar deze taal.
+
+   Uitgangspunt: leesbaar voor iemand van 70 op een telefoon.
+   Basis 18px, niets onder 16px, knoppen 60px, alleen zwart-op-kleur.
+   ========================================================== */
+
+/* Palet teruggebracht van vijf kleuren naar drie plus twee rustvlakken.
+   Rood is nu de énige harde kleur — geel en blauw alleen nog als
+   accent, niet als heel vlak. Dat haalt de schreeuw eruit. */
+:root{
+  --paper:#f7f6f2;       /* hoofdvlak                       */
+  --calm:#eeebe3;        /* rustvlak — vervangt geel/blauw  */
+  --calm-2:#e4e0d6;      /* tweede rustvlak                 */
+  --ink:#141414;
+  --ink-soft:#4a4741;    /* zachtere tekst, minder hard     */
+  --red:#c1352b;         /* de enige harde kleur            */
+  --sun:#e8b021;         /* spaarzaam: accentlijn, cijfer   */
+  --sky:#1f4e79;         /* spaarzaam                       */
+  /* Dikkere zwarte lijn: de vlakken raken elkaar niet meer bijna,
+     ze krijgen lucht. Mondriaan leefde ook van die zwarte banen. */
+  --rule:14px;
+  --shell:1620px;
+
+  /* Alles een slag terug: dezelfde verhoudingen, iets kleiner in beeld. */
+  --s1:.45rem; --s2:.85rem;  --s3:1.45rem; --s4:2.1rem;
+  --s5:2.9rem; --s6:4rem;    --s7:5.5rem;
+
+  --measure:34ch;        /* leesbreedte — voorkomt lange regels */
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+@media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
+
+body{
+  margin:0;
+  background:var(--ink);
+  color:var(--ink);
+  font-family:"Archivo",system-ui,sans-serif;
+  font-size:17px;          /* nog steeds boven de standaard 16 */
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+img{ max-width:100%; height:auto; display:block; }
+h1,h2,h3{ margin:0; font-family:"Archivo Black",system-ui,sans-serif; font-weight:400; }
+p{ margin:0 0 1em; }
+p:last-child{ margin-bottom:0; }
+/* De browser geeft <figure> standaard 40px zijmarge. In een vlak van het
+   bord bleef daardoor 36px over voor een foto van 115px breed. */
+figure{ margin:0; }
+ul,ol{ margin:0; padding:0; list-style:none; }
+a{ color:inherit; }
+
+:focus-visible{ outline:4px solid var(--sky); outline-offset:3px; }
+.skip{
+  position:absolute; left:-9999px; top:0; z-index:99;
+  background:var(--ink); color:var(--paper); padding:var(--s2) var(--s3); font-size:17px;
+}
+.skip:focus{ left:0; }
+.hidden{ display:none; }
+
+/* ── het bord: vlakken gescheiden door zwarte lijnen ─────── */
+.board{
+  display:grid; gap:var(--rule);
+  background:var(--ink);
+  padding:var(--rule);
+  max-width:var(--shell); margin-inline:auto;
+}
+/* Ruimer ademen: een vlak mag niet tot de rand volstaan. */
+.cell{ background:var(--paper); padding:var(--s5) var(--s3); }
+@media (min-width:760px){ .cell{ padding:var(--s6) var(--s5); } }
+.cell--red{ background:var(--red); color:var(--paper); }
+.cell--calm{ background:var(--calm); }
+.cell--calm2{ background:var(--calm-2); }
+.cell--sun{ background:var(--sun); }
+.cell--sky{ background:var(--sky); color:var(--paper); }
+.cell--grey{ background:var(--calm); }
+.cell--flush{ padding:0; }
+
+/* Kolom met eigen werk als ondergrond. Scrim op .80 — gemeten tegen het
+   witste punt van elke foto haalt de tekst dan nog 9:1. */
+.cell--photo{
+  position:relative; overflow:hidden;
+  background-size:cover; background-position:center;
+  color:var(--paper);
+}
+.cell--photo::before{ content:""; position:absolute; inset:0; background:rgba(20,20,20,.80); }
+.cell--photo > *{ position:relative; z-index:1; }
+.cell--photo .eyebrow{ color:var(--sun); }
+.cell--photo .ticks li{ border-color:rgba(247,246,242,.28); }
+.cell--photo .ticks li::before{ background:var(--sun); }
+
+/* leesbreedte: niemand leest een regel van 90 tekens prettig */
+.cell p,.cell .ticks{ max-width:var(--measure); }
+.cell .lead{ max-width:38ch; }
+.cell--flush p{ max-width:none; }
+
+/* losstaande links in een vlak zijn knoppen, geen woorden in een zin */
+.link-lg{
+  display:inline-flex; align-items:center; min-height:44px;
+  text-underline-offset:4px; word-break:break-word;
+}
+
+/* asymmetrische indelingen — De Stijl is nooit gelijk verdeeld */
+.board--split{ grid-template-columns:1fr; }
+@media (min-width:860px){ .board--split{ grid-template-columns:1.35fr .95fr .8fr; } }
+
+.board--split2{ grid-template-columns:1fr; }
+@media (min-width:860px){ .board--split2{ grid-template-columns:1.6fr 1fr; } }
+
+.board--three{ grid-template-columns:1fr; }
+@media (min-width:640px){ .board--three{ grid-template-columns:1fr 1fr; } }
+@media (min-width:1000px){ .board--three{ grid-template-columns:repeat(3,1fr); } }
+
+/* Drie foto's blijven ook op de telefoon naast elkaar staan: als ze onder
+   elkaar zakken is het geen compositie meer, maar een lijstje. Een band van
+   drie houdt de zwarte verdeling in beeld — dat ís het handschrift.
+   Alleen foto's; kolommen met tekst kunnen dit niet aan (zie .cell--photo). */
+.board--strip{ grid-template-columns:repeat(3,1fr); }
+@media (max-width:639px){
+  .board--strip{ gap:calc(var(--rule) / 2); padding:calc(var(--rule) / 2); }
+  .board--strip .shot img{ aspect-ratio:3/4; }
+  .board--strip .shot figcaption{
+    padding:var(--s2) var(--s2) var(--s3);
+    font-size:16px; line-height:1.25; letter-spacing:-.02em;
+    border-top-width:2px;
+    /* "Schuurverbouwing" past niet in 116px en werd afgekapt. Nederlands
+       zit vol samenstellingen, dus afbreken op lettergreep (lang="nl"
+       staat op <html>) met een harde terugval als dat niet lukt. */
+    hyphens:auto; -webkit-hyphens:auto; overflow-wrap:break-word;
+    /* De onderregel is detail bij een foto van 110px breed; die zou in
+       losse woorden uiteenvallen. De hoofdregel blijft staan. */
+  }
+  .board--strip .shot figcaption span{ display:none; }
+
+  /* Ook de drie zones (Binnen/Aan/Om) blijven naast elkaar staan. In een
+     kolom van 116px moet dan alles wijken wat ruimte vreet: de celmarge
+     van 23px per kant, de brede opsomming, de grote kop. Wat níet wijkt is
+     de 16px tekstgrootte — dat is de bodem voor wie ouder is. */
+  .board--strip .cell--photo{ padding:var(--s3) 9px; }
+  .board--strip .cell--photo .eyebrow{
+    font-size:16px; letter-spacing:.08em; margin-bottom:var(--s1);
+  }
+  .board--strip .cell--photo .h2{
+    font-size:20px !important; line-height:1.1; margin-bottom:var(--s2);
+    overflow-wrap:break-word; hyphens:auto; -webkit-hyphens:auto;
+  }
+  .board--strip .cell--photo .ticks{ max-width:none; }
+  .board--strip .cell--photo .ticks li{
+    grid-template-columns:9px minmax(0,1fr); gap:6px;
+    padding:7px 0; font-size:16px; line-height:1.3;
+    overflow-wrap:break-word; hyphens:auto; -webkit-hyphens:auto;
+  }
+  .board--strip .cell--photo .ticks li::before{
+    width:9px; height:9px; margin-top:6px;
+  }
+}
+
+/* ── hero: één bord, asymmetrisch verdeeld ───────────────── */
+.hero-board{
+  display:grid; gap:var(--rule);
+  background:var(--ink); padding:var(--rule);
+  max-width:var(--shell); margin-inline:auto;
+  grid-template-columns:1fr;
+}
+.hb{ background:var(--paper); padding:var(--s3) var(--s4); }
+.hb--name{
+  display:flex; justify-content:space-between; gap:var(--s2); flex-wrap:wrap;
+  font-size:16px; letter-spacing:.15em; text-transform:uppercase; font-weight:600;
+}
+.hb--sky{ background:var(--sky); color:var(--paper); }
+.hb--sun{ background:var(--sun); }
+.hb--cta{ background:var(--red); display:grid; gap:var(--s2); align-content:center; }
+.hb--head{ padding:var(--s6) var(--s4); display:flex; align-items:center; }
+.hb--line p{ font-size:17px; margin:0; }
+.hb--proof{ display:flex; gap:var(--s5); flex-wrap:wrap; }
+
+.hb__k{ display:block; font-size:16px; letter-spacing:.18em; text-transform:uppercase; opacity:.85; }
+.hb__v{ display:block; font-family:"Archivo Black",sans-serif; font-size:38px; line-height:1; letter-spacing:-.02em; margin-top:4px; }
+.hb__s{ display:block; font-family:"Archivo Black",sans-serif; font-size:19px; margin-top:3px; }
+
+/* Op de telefoon telt alleen de volgorde: wie hij is, wat hij doet,
+   en hoe je hem bereikt. De cijfers (1999, 22 vakken) zijn bewijs —
+   dat mag ná de knop komen, niet ervoor. */
+@media (max-width:959px){
+  /* De naambalk herhaalt letterlijk de kop erboven — op een telefoon
+     kost dat 150px voor niets. Op een breed scherm staat hij naast de
+     rest en hoort hij bij de compositie, dus daar blijft hij. */
+  .hb--name { display:none; }
+  .hb--head { order:2; padding:var(--s5) var(--s3); }
+  .hb--cta  { order:3; }
+  .hb--line { order:4; }
+  .hb--sky  { order:5; }
+  .hb--sun  { order:6; }
+  .hb--proof{ order:7; }
+  .hb--sky, .hb--sun{
+    display:flex; align-items:baseline; justify-content:space-between;
+    gap:var(--s3); flex-wrap:wrap;
+  }
+  .hb--sky .hb__v, .hb--sun .hb__v{ margin-top:0; }
+}
+
+@media (min-width:960px){
+  .hero-board{
+    grid-template-columns:1.45fr .62fr .68fr;
+    grid-template-areas:
+      "name  name  sky"
+      "head  head  sun"
+      "head  head  cta"
+      "line  proof cta";
+  }
+  .hb--name{ grid-area:name; }
+  .hb--sky{ grid-area:sky; }
+  .hb--head{ grid-area:head; padding:var(--s7) var(--s5); }
+  .hb--sun{ grid-area:sun; display:flex; flex-direction:column; justify-content:flex-end; min-height:190px; }
+  .hb--cta{ grid-area:cta; }
+  .hb--line{ grid-area:line; display:flex; align-items:center; }
+  .hb--proof{ grid-area:proof; flex-direction:column; gap:var(--s3); justify-content:center; }
+  .hb--sky{ display:flex; flex-direction:column; justify-content:center; }
+}
+
+/* ── adempauzes: niet elke sectie mag een raster zijn ───────
+   De zwarte vlakverdeling is de handtekening, geen behang.
+   Deze twee secties staan bewust vrij op het papier. */
+/* Zelfde zwarte marge als een bord, zodat de rustsecties niet
+   tot de rand doorlopen en het geheel één compositie blijft. */
+.plain{ background:var(--ink); padding:var(--rule); }
+.plain__in{
+  background:var(--paper);
+  max-width:var(--shell); margin-inline:auto;
+  padding:var(--s6) var(--s3);
+}
+@media (min-width:760px){ .plain__in{ padding:var(--s7) var(--s5); } }
+
+/* Vraag en antwoord: compacter en in twee kolommen op een breed scherm.
+   Op de telefoon blijft het één kolom — daar helpt naast elkaar niets. */
+.qa{ margin-top:var(--s4); display:grid; gap:0 var(--s7); }
+@media (min-width:900px){ .qa{ grid-template-columns:1fr 1fr; } }
+.qa__item{
+  padding:var(--s3) 0;
+  border-bottom:1px solid rgba(20,20,20,.16);
+}
+.qa__q{ font-family:"Archivo Black",sans-serif; font-size:18px; line-height:1.3; letter-spacing:-.015em; margin:0 0 var(--s1); }
+.qa__a{ font-size:16px; line-height:1.65; color:var(--ink-soft); margin:0; max-width:46ch; }
+
+/* Heel het rode vlak is de belknop, niet alleen het nummer erin. */
+.bigtel{
+  display:flex; flex-direction:column; justify-content:center;
+  text-decoration:none; color:var(--paper);
+  transition:background-color .2s;
+}
+.bigtel:hover{ background:#a72c23; }
+.bigtel .eyebrow{ color:var(--paper); opacity:.9; }
+.bigtel__n{
+  font-family:"Archivo Black",sans-serif;
+  font-size:clamp(38px,7.4vw,68px); line-height:1;
+  letter-spacing:-.03em; white-space:nowrap;
+  margin-bottom:var(--s3);
+}
+.bigtel .small{ color:rgba(247,246,242,.92); }
+
+/* ── bellen als knop, niet als tekst ─────────────────────── */
+.telbar{ background:var(--ink); padding:var(--rule); }
+.telbar__in{
+  max-width:var(--shell); margin-inline:auto;
+  display:grid; gap:var(--rule);
+}
+@media (min-width:820px){ .telbar__in{ grid-template-columns:1fr auto; align-items:stretch; } }
+.telbar__say{ background:var(--paper); padding:var(--s5) var(--s4); display:flex; flex-direction:column; justify-content:center; }
+.telbar__say h2{ font-size:clamp(24px,3.4vw,36px); line-height:1.1; letter-spacing:-.03em; margin:0 0 var(--s2); }
+.telbar__say p{ font-size:17px; color:var(--ink-soft); margin:0; max-width:40ch; }
+
+.btn--tel{
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:6px; min-height:132px; padding:var(--s4) var(--s5);
+  background:var(--red); color:var(--paper);
+  text-decoration:none; border:0;
+}
+.btn--tel:hover{ background:#a72c23; }
+.btn--tel .k{ font-family:"Archivo",sans-serif; font-size:16px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; }
+.btn--tel .n{ font-family:"Archivo Black",sans-serif; font-size:clamp(28px,4.6vw,42px); line-height:1; letter-spacing:-.02em; white-space:nowrap; }
+
+/* ── kop ─────────────────────────────────────────────────── */
+.masthead{ background:var(--ink); padding:var(--rule) var(--rule) 0; }
+.masthead__in{
+  max-width:var(--shell); margin-inline:auto;
+  display:grid; gap:var(--rule);
+}
+@media (min-width:900px){ .masthead__in{ grid-template-columns:auto 1fr; } }
+
+.brand{
+  background:var(--paper); padding:var(--s3);
+  text-decoration:none; display:block;
+}
+.brand__name{ display:block; font-family:"Archivo Black",sans-serif; font-size:24px; line-height:1.05; letter-spacing:-.02em; }
+.brand__sub{ display:block; font-size:16px; letter-spacing:.14em; text-transform:uppercase; margin-top:4px; }
+
+/* Op de telefoon stond het menu als vijf volle balken onder elkaar:
+   438px hoogte voordat je íets van de pagina zag. Twee kolommen halveert
+   dat, en het telefoonnummer mag hier weg — de vaste belbalk onderaan
+   staat altijd in beeld, dus bellen blijft één tik. */
+.nav{ background:var(--ink); display:grid; gap:2px; grid-template-columns:1fr 1fr; }
+@media (min-width:900px){ .nav{ grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:1fr; } }
+.nav a{
+  background:var(--paper);
+  display:flex; align-items:center; justify-content:center;
+  min-height:60px; padding:0 var(--s3);
+  font-size:18px; font-weight:600; text-decoration:none;
+  text-align:center;
+}
+@media (max-width:899px){ .nav a.nav--call{ display:none; } }
+.nav a:hover{ background:var(--sun); }
+.nav a[aria-current="page"]{ background:var(--ink); color:var(--paper); }
+.nav a.nav--call{ background:var(--red); color:var(--paper); font-family:"Archivo Black",sans-serif; }
+.nav a.nav--call:hover{ background:#a72c23; }
+
+/* ── typografie in de vlakken ────────────────────────────── */
+/* 14px was te klein voor de doelgroep — dit leest een 70-jarige nog. */
+.eyebrow{
+  font-size:16px; letter-spacing:.18em; text-transform:uppercase;
+  font-weight:600; margin-bottom:var(--s2);
+}
+.h1{ font-size:clamp(33px,5.8vw,66px); line-height:.95; letter-spacing:-.035em; }
+.h1 em{ font-style:normal; color:var(--red); }
+.cell--red .h1 em,.cell--sky .h1 em{ color:var(--sun); }
+.h2{ font-size:clamp(26px,3.5vw,39px); line-height:1.06; letter-spacing:-.03em; margin-bottom:var(--s3); }
+.h3{ font-size:20px; line-height:1.25; letter-spacing:-.02em; margin-bottom:var(--s2); }
+.big{ font-family:"Archivo Black",sans-serif; font-size:clamp(42px,7.8vw,80px); line-height:.92; letter-spacing:-.03em; }
+.lead{ font-size:19px; line-height:1.58; }
+.small{ font-size:16px; line-height:1.68; color:var(--ink-soft); }
+.cell--red .small,.cell--sky .small{ color:rgba(247,246,242,.9); }
+
+/* ── knoppen ─────────────────────────────────────────────── */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:64px; padding:0 var(--s4);
+  font-family:"Archivo Black",sans-serif; font-size:18px;
+  text-decoration:none; border:4px solid var(--ink);
+  background:var(--paper); color:var(--ink);
+  text-align:center;
+}
+.btn:hover{ background:var(--sun); }
+.btn--go{ background:var(--ink); color:var(--paper); }
+.btn--go:hover{ background:var(--red); border-color:var(--red); }
+.btn--onred{ background:var(--paper); border-color:var(--paper); }
+.btn--onred-ghost{ background:transparent; border-color:var(--paper); color:var(--paper); }
+.btn--onred-ghost:hover{ background:rgba(247,246,242,.16); color:var(--paper); }
+.btn--full{ width:100%; }
+.btns{ display:grid; gap:var(--s2); margin-top:var(--s3); }
+@media (min-width:520px){ .btns{ grid-auto-flow:column; grid-auto-columns:max-content; } }
+.btns--stack{ grid-auto-flow:row; grid-auto-columns:auto; }
+
+/* ── lijsten met vinkjes ─────────────────────────────────── */
+/* Dunnere scheidingslijn en meer lucht: 2px zwart tussen elke regel
+   was net zo hard als het vlak zelf. */
+/* minmax(0,1fr) in plaats van 1fr: een rasterkolom krimpt standaard niet
+   onder zijn langste woord, waardoor "Dakconstructies" in een smalle kolom
+   buiten het vlak viel en werd afgesneden. Met minmax(0,…) mag hij wél
+   krimpen en pakt overflow-wrap het woord netjes op. */
+.ticks li{
+  display:grid; grid-template-columns:20px minmax(0,1fr); gap:var(--s2);
+  align-items:start; padding:var(--s2) 0;
+  border-bottom:1px solid rgba(20,20,20,.16); font-size:17px;
+  overflow-wrap:break-word;
+}
+.ticks li:last-child{ border-bottom:0; }
+.ticks li::before{
+  content:""; width:14px; height:14px; margin-top:8px;
+  background:var(--red); display:block;
+}
+.cell--red .ticks li::before{ background:var(--paper); }
+.cell--red .ticks li{ border-color:rgba(247,246,242,.4); }
+
+/* ── genummerde stappen ──────────────────────────────────── */
+.steps{ display:grid; gap:var(--rule); }
+@media (min-width:700px){ .steps{ grid-template-columns:1fr 1fr; } }
+@media (min-width:1050px){ .steps{ grid-template-columns:repeat(4,1fr); } }
+.step__n{
+  font-family:"Archivo Black",sans-serif; font-size:44px; line-height:1;
+  color:var(--red); display:block; margin-bottom:var(--s2);
+}
+.cell--sun .step__n{ color:var(--ink); }
+
+/* ── werk ────────────────────────────────────────────────── */
+.shot{ position:relative; }
+.shot img{ width:100%; aspect-ratio:4/3; object-fit:cover; }
+.shot--tall img{ aspect-ratio:3/4; }
+/* Bijschrift was zwart blok met vette tekst — te hard onder een rustige
+   foto. Nu papier met een dunne rode streep als enige accent. */
+.shot figcaption{
+  background:var(--paper); color:var(--ink);
+  padding:var(--s3) var(--s3) var(--s4);
+  font-size:19px; font-weight:600; letter-spacing:-.01em;
+  border-top:3px solid var(--red);
+}
+.shot figcaption span{
+  display:block; font-family:"Archivo",sans-serif; font-weight:400;
+  font-size:17px; color:var(--ink-soft); margin-top:6px; letter-spacing:0;
+}
+
+/* ── formulier ───────────────────────────────────────────── */
+.field{ margin-bottom:var(--s3); }
+.field label{ display:block; font-size:17px; font-weight:600; margin-bottom:var(--s1); }
+.field input,.field select,.field textarea{
+  width:100%; min-height:60px; padding:var(--s2);
+  font-family:inherit; font-size:18px; color:var(--ink);
+  background:var(--paper); border:4px solid var(--ink); border-radius:0;
+}
+.field textarea{ min-height:auto; line-height:1.5; resize:vertical; }
+.field input:focus,.field select:focus,.field textarea:focus{ outline:4px solid var(--sky); outline-offset:2px; }
+.field input::placeholder,.field textarea::placeholder{ color:#6b6862; }
+
+/* ── voettekst ───────────────────────────────────────────── */
+/* Achtergrond is Franks eigen glas-in-lood — toevallig precies De Stijl.
+   Scrim op .86: zelfs het witste stukje glas houdt tekst op 11:1. */
+.footer{
+  position:relative; color:var(--paper);
+  padding:var(--s6) var(--s3) var(--s4);
+  background:var(--ink);
+  overflow:hidden;
+}
+.footer__bg{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; z-index:0;
+}
+.footer__scrim{ position:absolute; inset:0; z-index:1; background:rgba(20,20,20,.86); }
+.footer > *{ position:relative; z-index:2; }
+.footer__in{ max-width:var(--shell); margin-inline:auto; display:grid; gap:var(--s5); }
+@media (min-width:760px){
+  .footer{ padding:var(--s7) var(--s5) var(--s4); }
+  .footer__in{ grid-template-columns:1.15fr .85fr; gap:var(--s7); }
+}
+.footer__block{ padding:0; }
+.footer h2{ font-size:19px; margin-bottom:var(--s2); }
+/* .small is donkergrijs voor op papier — op de zwarte voettekst moet
+   dat terug naar licht, anders is het 1.99:1. */
+.footer .small{ color:#c9c6be; max-width:42ch; }
+.footer .small strong{ color:var(--paper); }
+/* Elke voettekst-link is een echte knop qua oppervlak — 19px was te klein
+   om met een duim te raken. */
+.footer a{
+  color:var(--paper); text-decoration:underline; text-underline-offset:4px;
+  display:inline-flex; align-items:center; min-height:44px;
+}
+.footer a:hover{ color:var(--sun); }
+.footer li{ font-size:17px; }
+.footer .tel{
+  font-family:"Archivo Black",sans-serif; font-size:30px;
+  text-decoration:none; color:var(--sun);
+  display:inline-flex; align-items:center; min-height:52px;
+}
+.footer__legal{
+  max-width:var(--shell); margin:var(--s5) auto 0;
+  border-top:1px solid rgba(247,246,242,.24); padding-top:var(--s3);
+  font-size:16px; color:#c9c6be;
+  display:flex; flex-wrap:wrap; gap:var(--s2) var(--s4);
+}
+.footer__legal a{ min-height:auto; }
+
+/* ── offerteformulier als venster over de pagina ─────────── */
+.sheet{
+  width:min(760px, calc(100vw - 2 * var(--rule)));
+  max-height:calc(100vh - 2 * var(--rule));
+  padding:0; border:0; background:transparent; overflow:visible;
+}
+.sheet::backdrop{ background:rgba(20,20,20,.88); }
+.sheet__box{
+  background:var(--ink); padding:var(--rule);
+  max-height:calc(100vh - 2 * var(--rule)); overflow:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.sheet__in{ background:var(--paper); padding:var(--s5) var(--s3); }
+@media (min-width:640px){ .sheet__in{ padding:var(--s6) var(--s5); } }
+
+.sheet__top{
+  display:flex; justify-content:space-between; align-items:flex-start;
+  gap:var(--s3); margin-bottom:var(--s4);
+}
+.sheet__top h2{ font-size:clamp(24px,3.4vw,34px); line-height:1.1; letter-spacing:-.03em; margin:0; }
+.sheet__top p{ font-size:16px; color:var(--ink-soft); margin:var(--s1) 0 0; }
+.sheet__close{
+  flex:none; width:56px; height:56px;
+  background:var(--ink); color:var(--paper);
+  border:0; cursor:pointer; font-size:26px; line-height:1;
+  display:grid; place-content:center;
+}
+.sheet__close:hover{ background:var(--red); }
+
+.sheet__call{
+  display:flex; align-items:center; justify-content:center; gap:var(--s2);
+  min-height:60px; margin-top:var(--s3);
+  background:var(--calm); color:var(--ink);
+  text-decoration:none; font-size:17px;
+}
+.sheet__call b{ font-family:"Archivo Black",sans-serif; font-size:21px; }
+.sheet__call:hover{ background:var(--sun); }
+
+/* ── vaste belbalk op de telefoon ────────────────────────── */
+.callbar{
+  position:fixed; left:0; right:0; bottom:0; z-index:60;
+  display:grid; grid-template-columns:1fr 1fr; gap:2px;
+  background:var(--ink); padding-top:2px;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.callbar a{
+  display:flex; align-items:center; justify-content:center;
+  min-height:64px; font-family:"Archivo Black",sans-serif; font-size:18px;
+  text-decoration:none;
+}
+.callbar .c1{ background:var(--red); color:var(--paper); }
+.callbar .c2{ background:var(--sun); color:var(--ink); }
+body{ padding-bottom:66px; }
+@media (min-width:900px){ .callbar{ display:none; } body{ padding-bottom:0; } }
+
+/* ── één rustige beweging ────────────────────────────────── */
+/* Beweging raakt nooit de zichtbaarheid.
+   Tekst staat altijd op volle sterkte; er schuift alleen iets omhoog.
+   Faalt het script, hapert de browser of is de tab op de achtergrond —
+   dan staat de pagina er gewoon. Voor deze doelgroep is dat het waard.
+   Dezelfde regel geldt nu ook voor opacity: allebei zitten ze alleen
+   achter .js-rise, dus zonder werkende JS blijft alles gewoon zichtbaar,
+   en met JS lost de vangnet-timer het na 2s hoe dan ook op. */
+.js-rise .rise{
+  opacity:0; transform:translateY(14px);
+  transition:opacity .55s ease, transform .55s ease;
+}
+.js-rise .rise.in{ opacity:1; transform:none; }
+@media (prefers-reduced-motion:reduce){
+  .js-rise .rise{ opacity:1; transform:none; transition:none; }
+  *{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
+}
+
+/* ── kleine, kalme reacties op aanraking/hover ───────────── */
+/* Geen effect verandert de plek of maat van een vlak — alleen kleur,
+   schaduw of een kleine verschuiving binnen zijn eigen ruimte. Zo blijft
+   het strakke rooster heel, ook tijdens de overgang. */
+.btn{ transition:background-color .2s ease, border-color .2s ease, transform .2s ease; }
+.btn:hover{ transform:translateY(-2px); }
+.btn:active{ transform:translateY(0); }
+
+.nav a{ transition:background-color .2s ease; }
+.bigtel{ transition:background-color .2s ease, transform .2s ease; }
+.btn--tel{ transition:background-color .2s ease, transform .2s ease; }
+.btn--tel:hover{ transform:translateY(-2px); }
+
+/* Bewust géén hover-effect op de fotokolommen: ze zijn geen link, en
+   het scrim lichter maken zakte de gele kop naar 3.3:1 — onleesbaar. */
+
+.shot{ overflow:hidden; }
+.shot img{ transition:transform .5s ease; }
+.shot:hover img{ transform:scale(1.045); }
+
+.sheet__close{ transition:background-color .2s ease; }
+.footer a{ transition:color .2s ease; }
